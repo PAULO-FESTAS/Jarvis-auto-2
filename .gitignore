@@ -13,8 +13,6 @@ assets/auth/
 assets/temp/
 .env
 *.log
-database/*.json
 device-pairings-backup.json
 node_modules/
 device-pairings-backup.json
-database/*.json
