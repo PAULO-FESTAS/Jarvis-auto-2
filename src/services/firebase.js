@@ -32,15 +32,20 @@ let db = null;
 export function initFirebase() {
   if (app) return app;
 
-  if (!fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+let serviceAccount;
+
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
+    serviceAccount = JSON.parse(
+      Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, "base64").toString("utf8")
+    );
+  } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+    serviceAccount = JSON.parse(fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf8"));
+  } else {
     throw new Error(
-      `Credencial do Firebase não encontrada em: ${SERVICE_ACCOUNT_PATH}`
+      "Credencial do Firebase não encontrada: defina FIREBASE_SERVICE_ACCOUNT_B64 ou coloque o arquivo em " +
+        SERVICE_ACCOUNT_PATH
     );
   }
-
-  const serviceAccount = JSON.parse(
-    fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf8")
-  );
 
   app = initializeApp({
     credential: cert(serviceAccount),
