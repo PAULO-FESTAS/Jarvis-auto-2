@@ -10,6 +10,8 @@ import {
 } from "../services/firebase.js";
 import { registrarCompra, mensagemSucesso } from "./rankings.js";
 import { getActiveDevices, getCentral } from "./centrals.js";
+import { TIPOS_OPCIONAIS, autoTipoLigado } from "./autoTipos.js";
+import { enviarSaldo } from "./saldo.js";
 import { getConfig, setConfigPath } from "./centralConfig.js";
 import { getGestao } from "./gestao.js";
 import { lerTabela, salvarProduto, removerProduto } from "./produtos.js";
@@ -877,7 +879,78 @@ async function criarPedido(central, o) {
     );
   };
 
-  if (!TIPOS_AUTOMATICOS.includes(item.tipo)) return manual("Pedido manual para atender");
+  // ---- saldo automático (.auto saldo <aparelho> on): envia o saldo pelo *111# ----
+  if (item.tipo === "saldo") {
+    const qtd = produto?.qtd;
+    const aparelhosSaldo = getActiveDevices(remoteJid).filter((n) => autoTipoLigado(central, n, "saldo"));
+    if (
+      !aparelhosSaldo.length ||
+      !(await autosellLigado(remoteJid)) ||
+      !(qtd > 0) ||
+      destinos?.length !== 1
+    ) {
+      return manual("Pedido manual para atender");
+    }
+
+    const numero = destinos[0].numero;
+    await marcarIds(central, ids, { status: "EM_ANDAMENTO", pacote: item.nome });
+    const msgId = await registar(await aprovado(), "EM_ANDAMENTO");
+
+    // Falhou (ou nenhum aparelho serve): passa a manual, para a gestão atender.
+    const manualSaldo = async (motivo) => {
+      await moverPedido(central, msgId, ["EM_ANDAMENTO"], "AGUARDANDO");
+      await marcarIds(central, ids, { status: "MANUAL", pacote: item.nome });
+      let sup = { texto: "Administradores", jids: [] };
+      try {
+        sup = mencionarSuporte(await lerSuporte(central));
+      } catch (e) {
+        console.error("[comprovativos] erro ao ler o suporte:", e);
+      }
+      await avisarGestao(
+        central,
+        enviar,
+        remoteJid,
+        [
+          ...(ids.length ? [`🔎 ID: ${ids.join(", ")}`] : []),
+          `💰 Valor: ${fmtMt(valor)}`,
+          `💳 Saldo: ${item.nome}`,
+          `📱 Número: ${numero}`,
+          `⚠️ Motivo: ${motivo}`,
+          `👤 ${sup.texto}`,
+          `Faça manualmente e reaja com ✅ ao "Pedido aprovado".`,
+        ],
+        sup.jids,
+      );
+    };
+
+    const concluirSaldo = async () => {
+      const ped = await moverPedido(central, msgId, ["EM_ANDAMENTO", "AGUARDANDO"], "CONCLUIDO");
+      if (!ped) return; // já foi concluído à mão
+      await marcarIds(central, ids, { status: "ENTREGUE" });
+      await concluirVenda(central, { jid, remoteJid, produto, enviar });
+    };
+
+    const motivos = [];
+    for (const num of aparelhosSaldo) {
+      const r = await enviarSaldo(central, {
+        remoteJid,
+        dispositivo: num,
+        numero,
+        valor: qtd,
+        enviar,
+        silencioso: true,
+        aoConcluir: concluirSaldo,
+        aoFalhar: manualSaldo,
+      });
+      if (r?.ok) return;
+      motivos.push(r?.erro || `Dispositivo ${num}: falhou`);
+    }
+    return manualSaldo(motivos.join(" | "));
+  }
+
+  if (!TIPOS_AUTOMATICOS.includes(item.tipo) && !TIPOS_OPCIONAIS.includes(item.tipo)) {
+    return manual("Pedido manual para atender");
+  }
   if (!(await autosellLigado(remoteJid))) {
     return manual(`Disparo automático desligado (${PREFIX}autosell off)`);
   }
@@ -896,10 +969,20 @@ async function criarPedido(central, o) {
       ...(isSms ? [] : [`↩️ ${fmtMt(valor)} voltaram para a carteira do cliente`]),
     ]);
   };
-  if (!megasPacote) return falhaGeral("pacote automático sem MB definido na tabela");
+  if (!megasPacote) {
+    return TIPOS_AUTOMATICOS.includes(item.tipo)
+      ? falhaGeral("pacote automático sem MB definido na tabela")
+      : manual("Pacote sem MB definido na tabela (não dá para enviar sozinho)");
+  }
 
-  const numerosAparelho = getActiveDevices(remoteJid);
-  if (!numerosAparelho.length) return falhaGeral("grupo sem aparelho definido (use .usarcell)");
+  const doGrupo = getActiveDevices(remoteJid);
+  if (!doGrupo.length) return falhaGeral("grupo sem aparelho definido (use .usarcell)");
+
+  // Só os aparelhos do grupo com este tipo ligado (.auto <tipo> <aparelho> on)
+  const numerosAparelho = doGrupo.filter((n) => autoTipoLigado(central, n, item.tipo));
+  if (!numerosAparelho.length) {
+    return manual(`Envio automático de ${item.tipo} desligado (${PREFIX}auto ${item.tipo} <aparelho> on)`);
+  }
 
   const blocos = partir(destinos);
   let restoValor = valor;
@@ -927,15 +1010,22 @@ async function criarPedido(central, o) {
       ids,
       lista,
       pacote: item.nome,
+      tipo: item.tipo,
       motivo: r.motivos.join(" | "),
       criadoEm: Date.now(),
     });
     return;
   }
 
-  await avisosReserva(central, enviar, remoteJid, r.num, r.reservas);
-
-  const msgId = await registar(await aprovado(), "EM_ANDAMENTO");
+  let msgId;
+  try {
+    await avisosReserva(central, enviar, remoteJid, r.num, r.reservas);
+    msgId = await registar(await aprovado(), "EM_ANDAMENTO");
+  } catch (e) {
+    // O WhatsApp falhou antes de o pedido existir: devolve os megas que tinham sido reservados.
+    for (const x of r.reservas) devolverSim(central, r.num, x.sim, x.d.mb);
+    throw e;
+  }
   const ctx = { msgId, jid, remoteJid, valor, ids, item, enviar, aparelhos: numerosAparelho };
   await despachar(central, ctx, r.num, r.reservas);
 }
@@ -955,7 +1045,9 @@ export async function processarFila(central, enviar) {
     );
 
     for (const [k, f] of pedidos) {
-      const aparelhos = getActiveDevices(f.remoteJid);
+      const aparelhos = getActiveDevices(f.remoteJid).filter(
+        (n) => !f.tipo || autoTipoLigado(central, n, f.tipo),
+      );
       if (!aparelhos.length) continue;
 
       const r = await reservarTudo(central, aparelhos, f.lista || []);

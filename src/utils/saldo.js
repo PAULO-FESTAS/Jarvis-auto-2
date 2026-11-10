@@ -15,7 +15,12 @@ import { reservarSimSaldo, devolverSimSaldo } from "./limites.js";
 const TEMPO_APK_MS = 3 * 60 * 1000; // sem resposta do APK depois disto: avisa a gestão
 const ESCUTA_MS = 30 * 60 * 1000; // continua a escutar (permite sucesso tardio)
 
-export async function enviarSaldo(central, { remoteJid, dispositivo, numero, valor, enviar }) {
+// Opções do saldo automático (.auto saldo): `silencioso` não envia as mensagens ao grupo nem avisa a gestão;
+// `aoConcluir(resposta)` e `aoFalhar(motivo)` deixam o chamador concluir ou passar o pedido a manual.
+export async function enviarSaldo(
+  central,
+  { remoteJid, dispositivo, numero, valor, enviar, silencioso = false, aoConcluir = null, aoFalhar = null },
+) {
   const device = await resolveDeviceByNumber(central, dispositivo);
   if (!device) return { erro: `Dispositivo ${dispositivo} não encontrado.` };
 
@@ -41,6 +46,7 @@ export async function enviarSaldo(central, { remoteJid, dispositivo, numero, val
     });
   } catch (e) {
     devolverSimSaldo(central, dispositivo, sim, valor);
+    if (silencioso) return { erro: `Dispositivo ${dispositivo}: ${String(e.message)}` };
     await avisarGestao(central, enviar, remoteJid, [
       `📱 Número: ${numero}`,
       `💰 Valor: ${fmtMt(valor)}`,
@@ -50,7 +56,7 @@ export async function enviarSaldo(central, { remoteJid, dispositivo, numero, val
     return { ok: false };
   }
 
-  await enviar(
+  if (!silencioso) await enviar(
     remoteJid,
     [
       "💳 *Pedido de saldo recebido!*",
@@ -96,6 +102,11 @@ export async function enviarSaldo(central, { remoteJid, dispositivo, numero, val
           concluido = true; // vale mesmo depois de silêncio ou falha
           clearTimeout(timer);
           const resposta = String(st.ussdResponseText || "").replace(/\s*\n\s*/g, " ").trim();
+          if (aoConcluir) {
+            parar();
+            await aoConcluir(resposta);
+            return;
+          }
           await enviar(
             remoteJid,
             [
@@ -115,6 +126,10 @@ export async function enviarSaldo(central, { remoteJid, dispositivo, numero, val
           falhaTratada = true;
           // Falha de verdade: o saldo volta ao SIM.
           devolverSimSaldo(central, dispositivo, sim, valor);
+          if (aoFalhar) {
+            await aoFalhar(st.motivoErro || "desconhecido");
+            return;
+          }
           await avisarGestao(central, enviar, remoteJid, [
             `📱 Número: ${numero}`,
             `💰 Valor: ${fmtMt(valor)}`,

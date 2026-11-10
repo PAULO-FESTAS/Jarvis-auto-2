@@ -14,6 +14,7 @@ import {
   update,
   usarCarteira,
 } from "./comprovativos.js";
+import { smsPermitido } from "./autoSms.js";
 
 const STATUS_DISPONIVEL = "DISPONIVEL";
 const STATUS_USADO = "USADO";
@@ -102,7 +103,7 @@ export async function removerNumeros(central, grupo, tokens) {
   return resultados;
 }
 
-export function censurarEnvio(enviar, { central, grupo, jid, receptor }) {
+export function censurarEnvio(enviar, { central, grupo, jid, receptor, aoAprovar = null }) {
   const pagador = String(jid).split("@")[0];
   const cens = censurar(receptor || pagador);
 
@@ -122,6 +123,7 @@ export function censurarEnvio(enviar, { central, grupo, jid, receptor }) {
     }
 
     const res = await enviar(destino, t, (mencoes || []).filter((m) => m !== jid));
+    if (t.includes("Pedido SMS aprovado!")) aoAprovar?.(); // a mensagem do pedido chegou ao grupo
 
     const msgId = res?.key?.id;
     if (msgId && t.includes("Pedido SMS aprovado!")) {
@@ -198,7 +200,30 @@ export async function limparPendentesSms(central, grupo, msgIdAlvo = null) {
 
 const tipoDoId = (id) => (String(id).startsWith("PP") ? "e" : "m");
 
-async function processarSms(central, snap, enviar) {
+// Se o WhatsApp cair antes de o pedido existir, o SMS é libertado e tentado de novo (20 s, 1, 3 e 10 min).
+const ESPERAS_MS = [20_000, 60_000, 180_000, 600_000];
+const ehErroDeLigacao = (m) => /connection closed|precondition required|\b428\b|timed out|not connected/i.test(String(m));
+const seguro = async (fn) => {
+  try {
+    await fn();
+  } catch (e) {
+    console.error("[sms] não consegui enviar o aviso:", e?.message || e);
+  }
+};
+
+function agendarNovaTentativa(central, key, enviar, tentativa) {
+  setTimeout(async () => {
+    try {
+      const snap = await ref(null, CAMINHO_OFICIAIS(central) + "/" + key).once("value");
+      if (!snap.exists()) return;
+      await processarSms(central, snap, enviar, tentativa + 1);
+    } catch (e) {
+      console.error("[sms] erro na nova tentativa:", e);
+    }
+  }, ESPERAS_MS[tentativa]);
+}
+
+async function processarSms(central, snap, enviar, tentativa = 0) {
   const r = snap.val() || {};
   console.log("[SMS DEBUG] Novo item detetado na central " + central + ":", JSON.stringify(r));
 
@@ -242,6 +267,12 @@ async function processarSms(central, snap, enviar) {
 
   const grupo = reg.grupo;
 
+  // AutoSms: só com licença no prazo e o grupo ligado (.autosms). Se não, o SMS fica livre para o fluxo normal.
+  if (!smsPermitido(central, grupo)) {
+    console.log("[SMS DEBUG] AutoSms desligado ou sem licença para o grupo " + grupo);
+    return;
+  }
+
   // ===== resto do processamento =====
   const id =
     extrairIds(texto)[0] ||
@@ -273,7 +304,8 @@ async function processarSms(central, snap, enviar) {
 
   const marcar = (patch) => update(ref(null, caminhoReserva), patch);
 
-  const enviarG = censurarEnvio(enviar, { central, grupo, jid, receptor });
+  let pedidoCriado = false; // a mensagem "Pedido aprovado" já foi para o grupo
+  const enviarG = censurarEnvio(enviar, { central, grupo, jid, receptor, aoAprovar: () => (pedidoCriado = true) });
   const cliente = censurar(pagador || receptor);
 
   const linhasGestao = (extra) => [
@@ -286,7 +318,7 @@ async function processarSms(central, snap, enviar) {
 
   if (!valor) {
     await marcar({ status: "MANUAL", motivo: "valor ilegível" });
-    await avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Motivo: valor ilegível no SMS"]));
+    await seguro(() => avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Motivo: valor ilegível no SMS"])));
     return;
   }
 
@@ -295,19 +327,21 @@ async function processarSms(central, snap, enviar) {
 
   if (!item) {
     await marcar({ status: "MANUAL", motivo: "valor fora da tabela" });
-    await enviar(
-      grupo,
-      [
-        "📩 *Pagamento por SMS recebido!*",
-        "",
-        "🔎 ID: *" + id + "*",
-        "📱 Cliente: *" + cliente + "*",
-        "💰 Valor: *" + fmtMt(valor) + "*",
-        "",
-        "O valor não consta na tabela de preços.",
-      ].join("\n"),
+    await seguro(() =>
+      enviar(
+        grupo,
+        [
+          "📩 *Pagamento por SMS recebido!*",
+          "",
+          "🔎 ID: *" + id + "*",
+          "📱 Cliente: *" + cliente + "*",
+          "💰 Valor: *" + fmtMt(valor) + "*",
+          "",
+          "O valor não consta na tabela de preços.",
+        ].join("\n"),
+      ),
     );
-    await avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Valor fora da tabela de preços."]));
+    await seguro(() => avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Valor fora da tabela de preços."])));
     return;
   }
 
@@ -323,24 +357,45 @@ async function processarSms(central, snap, enviar) {
     enviar: enviarG,
     auto: true,
     info: { vouchers: [{ id, tipo: tipoDoId(id), amount: valor, account: null }], sms: true },
-  });
+  }).catch((e) => ({ erro: "exceção: " + String(e?.message || e) }));
 
   if (res.erro) {
     console.error("[SMS DEBUG] Erro no retorno do usarCarteira:", res.erro);
-    await avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Erro no disparo: " + res.erro]));
+
+    // O WhatsApp caiu antes de o pedido existir: liberta o SMS e tenta de novo daqui a pouco.
+    if (!pedidoCriado && ehErroDeLigacao(res.erro) && tentativa < ESPERAS_MS.length) {
+      await remove(ref(null, caminhoReserva));
+      await set(ref(null, caminhoStatus), STATUS_DISPONIVEL);
+      console.log("[SMS DEBUG] Sem ligação ao WhatsApp. Nova tentativa em " + ESPERAS_MS[tentativa] / 1000 + " s.");
+      agendarNovaTentativa(central, snap.key, enviar, tentativa);
+      return;
+    }
+
+    await seguro(() => avisarGestao(central, enviar, grupo, linhasGestao(["⚠️ Erro no disparo: " + res.erro])));
   } else {
     console.log("[SMS DEBUG] Pedido disparado com sucesso direto!");
   }
 }
 
-export function iniciarSms(central, enviar) {
-  ref(null, CAMINHO_OFICIAIS(central))
-    .limitToLast(50)
-    .on("child_added", async (snap) => {
-      try {
-        await processarSms(central, snap, enviar);
-      } catch (e) {
-        console.error("[sms] erro ao processar o SMS:", e);
-      }
+export async function iniciarSms(central, enviar) {
+  const consulta = ref(null, CAMINHO_OFICIAIS(central)).limitToLast(50);
+
+  // Os SMS que já existiam ao ligar o bot não voltam a ser considerados: só os que chegam depois.
+  const existentes = new Set();
+  try {
+    (await consulta.once("value")).forEach((s) => {
+      existentes.add(s.key);
     });
+  } catch (e) {
+    console.error("[sms] erro ao ler os SMS existentes:", e);
+  }
+
+  consulta.on("child_added", async (snap) => {
+    if (existentes.has(snap.key)) return;
+    try {
+      await processarSms(central, snap, enviar);
+    } catch (e) {
+      console.error("[sms] erro ao processar o SMS:", e);
+    }
+  });
 }
