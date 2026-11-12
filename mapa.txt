@@ -1,0 +1,59 @@
+/ (25 chaves)
+  comprovantes_usados (3 chaves)
+    comprovantes_usados/( {central} (1 chaves)
+      exemplo  ){chave(id)}: {"id":"PP######.####.G#####","origem":"SMS","registadoPor":"###( {pagador}@sms","status":"PEDIDO","usadoEm":"#","valor":"#"}
+    comprovantes_usados/VD-280524 (6 chaves)
+      exemplo PP261109_0819_A61197: {"canal":"e-Mola","id":"PP######.####.A#####","motivo":"sem conta cadastrada","origem":"GRUPO","registadoPor":"###############@lid","status":"MANUAL","usadoEm":"#"}
+    comprovantes_usados/VD-499527 (934 chaves)
+      exemplo DK69M8CM17R: {"canal":"M-Pesa","id":"DK##M#CM##R","origem":"GRUPO","pacote":"#### MB","pedidoId":"-P#kfWxJmohHcapp###-","registadoPor":"###############@lid","semOficial":false,"status":"ENTREGUE","usadoEm":"#","valor":"#"}
+  device_masters (1 chaves)
+  contas_pagamento (1 chaves)
+    contas_pagamento/VD-499527 (2 chaves)
+      exemplo 0: {"numero":"#########","rotulo":"Acácio"}
+  pedidos_aprovados (1 chaves)
+    pedidos_aprovados/VD-499527 (944 chaves)
+      exemplo 3EB056D050E0F45D44CB7C: {"atualizadoEm":"#","criadoEm":"#","envios":{"-P5YKhJ8t1qyhDMShuiP":{"dispositivo":"#","estado":"OK","mb":"#","numero":"#########","sim":"#","valor":"#"}},"ids":{"0":"DK##M##MPXK"},"jid":"###############@lid","pacote":"### MB","produto":{"qtd":"#","tipo":"mb"},"remoteJid":"##################@g.us","status":"CONCLUIDO","valor":"#"}
+  carteiras (3 chaves)
+    carteiras/120363417287025928@g_us (1 chaves)
+      exemplo 258862020139@sms: {"atualizadoEm":"#","criadoEm":"#","movimentos":{"0":{"em":"#","ids":{"0":"PP######.####.C#####"},"tipo":"ENTRADA","valor":"#"},"1":{"em":"#","ids":{"0":"PP######.####.T#####"},"tipo":"ENTRADA","valor":"#"},"2":{"em":"#","ids":{"0":"PP######.####.D#####"},"tipo":"ENTRADA","valor":"#"},"3":{"em":"#","ids":{"0":"PP######.####.N#####"},"tipo":"ENTRADA","valor":"#"},"4":{"em":"#","ids":{"0":"PP######.####.E#####"},"tipo":"ENTRADA","valor":"#"},"5":{"em":"#","ids":{"0":"PP######.####.L#####"},"tipo":"ENTRADA","valor":"#"}},"remetente":"############@sms","remoteJid":"##################@g.us","total":"#"}
+    carteiras/120363425441999694@g_us (1 chaves)
+      exemplo 210097535983683@lid: {"atualizadoEm":"#","criadoEm":"#","movimentos":{"0":{"em":"#","ids":{"0":"DJU#M######"},"tipo":"ENTRADA","valor":"#"}},"remetente":"###############@lid","remoteJid":"##################@g.us","total":"#"}
+    carteiras/VD-499527 (1 chaves)
+      exemplo 210097535983683@lid: {"atualizadoEm":"#","criadoEm":"#","movimentos":{"0":{"em":"#","por":"##############@lid","tipo":"AJUSTE","valor":"#"},"1":{"em":"#","numero":"#########,#########","por":"MEMBRO","tipo":"USO","valor":"#"},"2":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"3":{"em":"#","numero":"#########,#########","por":"MEMBRO","tipo":"USO","valor":"#"},"4":{"em":"#","numero":"#########,#########","por":"MEMBRO","tipo":"USO","valor":"#"},"5":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"6":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"7":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"8":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"9":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"10":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"},"11":{"em":"#","numero":"#########","por":"MEMBRO","tipo":"USO","valor":"#"}},"remetente":"###############@lid","remoteJid":"##################@g.us","total":"#"}
+  comprovantes_oficiais (288 chaves)
+    comprovantes_oficiais/DID3LK8RG3X (9 chaves)
+      exemplo name: "Cliente M-Pesa"
+    comprovantes_oficiais/PP260929_1405_Y14604 (9 chaves)
+      exemplo name: "Cliente e-Mola"
+    comprovantes_oficiais/PP260923_2223_K94022 (9 chaves)
+      exemplo name: "Cliente e-Mola"
+    comprovantes_oficiais/DIU5LRKJSIR (9 chaves)
+      exemplo name: "Cliente M-Pesa"
+    comprovantes_oficiais/CI260924_2010_O40560 (9 chaves)
+      exemplo name: "Cliente e-Mola"
+    comprovantes_oficiais/DIP1LPBQEVD (9 chaves)
+      exemplo name: "Cliente M-Pesa"
+    comprovantes_oficiais/PP260919_1204_N92087 (9 chaves)
+      exemplo name: "Cliente e-Mola"
+    comprovantes_oficiais/DIP6LPGXWCC (9 chaves)
+      exemplo name: "Cliente M-Pesa"
+  device_pairings (7 chaves)
+    device_pairings/VD-280524 (7 chaves)
+      exemplo comprovantes_oficiais: {"DK70M8NQVNC":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#NQVNC. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#NQVNC","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#NQVNC"},"DK70M90QBKC":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M##QBKC. Recebeste #,###.##MT de ############","safe_key":"DK##M##QBKC","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M##QBKC"},"DK72M8NQHJM":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M#NQHJM. Recebeste #,###.##MT de ############","safe_key":"DK##M#NQHJM","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#NQHJM"},"DK72M8OAG5C":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#OAG#C. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#OAG#C","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#OAG#C"},"DK72M8X5P3G":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#X#P#G. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#X#P#G","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#X#P#G"},"DK73M8O9SAR":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M#O#SAR. Recebeste #,###.##MT de ############","safe_key":"DK##M#O#SAR","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#O#SAR"},"DK73M8S41FP":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M#S##FP. Recebeste #,###.##MT de ############","safe_key":"DK##M#S##FP","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#S##FP"},"DK73M8YLT77":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#YLT##. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#YLT##","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#YLT##"},"DK73M90SD97":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M##SD##. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M##SD##","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M##SD##"},"DK74M8Q66OM":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M#Q##OM. Recebeste #,###.##MT de ############","safe_key":"DK##M#Q##OM","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#Q##OM"},"DK74M8X4U7A":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#X#U#A. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#X#U#A","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#X#U#A"},"DK75M8O9ZMP":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Confirmado DK##M#O#ZMP. Recebeste  ###.##MT de ###### - AGEN","safe_key":"DK##M#O#ZMP","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#O#ZMP"}}
+    device_pairings/VD-604515 (2 chaves)
+      exemplo comprovantes_oficiais: {"ACTIVASTE":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Activaste Todas redes Jackpot e recebeste # Min p/ falares p","safe_key":"ACTIVASTE","status":"DISPONIVEL","timestamp":"#","tx_id":"ACTIVASTE"},"DK36M6ST1DW":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"#########","provider":"M-Pesa","raw_text":"Confirmado DK##M#ST#DW. Recebeste ###.##MT de ############ -","safe_key":"DK##M#ST#DW","status":"DISPONIVEL","timestamp":"#","tx_id":"DK##M#ST#DW"},"RECEBESTE":{"amount_mt":"#","name":"Cliente M-Pesa","phone":"Desconhecido","provider":"M-Pesa","raw_text":"Recebeste ###MB do ANIL NALDO, validos por ##h. Digita *####","safe_key":"RECEBESTE","status":"DISPONIVEL","timestamp":"#","tx_id":"RECEBESTE"}}
+    device_pairings/VD-247695 (1 chaves)
+      exemplo info: {"masterDeviceId":"##a##db###abd###","masterDeviceModel":"samsung SM-A###B","registeredAt":"#","status":"ATIVO","updatedAt":"#"}
+    device_pairings/VD-562708 (1 chaves)
+      exemplo info: {"masterDeviceId":"#f#da#bb######bd","masterDeviceModel":"ITEL itel A###L","registeredAt":"#","status":"ATIVO","updatedAt":"#"}
+    device_pairings/JARVIS-7BVA-VED2 (1 chaves)
+      exemplo sim_status: {"8f9da4bb100567bd":{"atualizadoEm":"####-##-##T##:##:##.###Z","deviceId":"#f#da#bb######bd","sim1":{"megas":"#","saldo":"#","saldoTransferidoHoje":"#","total":"#","usado":"#"},"sim2":{"megas":"#","saldo":"#","saldoTransferidoHoje":"#","total":"#","usado":"#"}}}
+    device_pairings/VD-149089 (1 chaves)
+      exemplo info: {"masterDeviceId":"##a##db###abd###","masterDeviceModel":"samsung SM-A###B","registeredAt":"#","status":"ATIVO","updatedAt":"#"}
+    device_pairings/VD-499527 (10 chaves)
+      exemplo numeros_recebidos_sms: {"1790836357567_866929945":{"rawText":"ID da transacao PP######.####.v#####. Transferiste ##.##MT p","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":"PP######.####.V#####"},"1790870129157_850780598":{"rawText":"Consiguiste cartão??","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790875024830_857072369":{"rawText":"Depositei ##mt, Luisa cossa","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790875802736_850780598":{"rawText":"Boy tens Movitel ai?","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790876991166_870579309":{"rawText":"PeÇo emprestado de ###mt para essa semana que vem ","senderPhone":"#########","targetPhone":"","timestamp":"#","txId":""},"1790880558971_852425357":{"rawText":"Kmk cheff","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790881388265_850375662":{"rawText":"Liga-me +############.Agora, transferir dinheiro de M-Pesa p","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790881448604_850375662":{"rawText":"Liga-me +############.ASSISTE teu CANAL favorito no YABADOO,","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790925790645_842996044":{"rawText":"Olá peço megas","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790928308694_871847006":{"rawText":"ID da transacao PP######.####.x#####. Transferiste ##.##MT p","senderPhone":"#########","targetPhone":"","timestamp":"#","txId":"PP######.####.X#####"},"1790931742664_852425357":{"rawText":"Kmk bha","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""},"1790931849648_852425357":{"rawText":"Te mandei ## estou a pedir #gb","senderPhone":"#########","targetPhone":"#########","timestamp":"#","txId":""}}
+  central_config (2 chaves)
+    central_config/VD-280524 (4 chaves)
+      exemplo autosell: {"120363417972634799@g_us":false,"120363432692199691@g_us":false}
+    central_config/VD-499527 (7 chaves)
+      exemplo autosell: {"120363412575526482@g_us":true,"120363417287025928@g_us":true,"120363424670968147@g_us":true,"120363425441999694@g_us":false,"120363428652565811@g_us":true}

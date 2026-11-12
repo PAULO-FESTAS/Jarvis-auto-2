@@ -10,9 +10,38 @@ import { onCall } from "./middlewares/onCall.js";
 import { onMessagesUpsert } from "./middlewares/onMesssagesUpsert.js";
 import { onReaction } from "./middlewares/onReaction.js";
 import { badMacHandler } from "./utils/badMacHandler.js";
+import { definirSocket } from "./utils/comprovativos.js";
 import { errorLog } from "./utils/logger.js";
+import { definirSocketAtual } from "./utils/socketAtual.js";
+
+// Os handlers do processo só podem ser registados UMA vez.
+// Antes, cada reconexão acrescentava mais um par (duplicava logs e tratamento).
+let processoRegistado = false;
+
+function registarHandlersDoProcesso() {
+  if (processoRegistado) return;
+  processoRegistado = true;
+
+  process.on("uncaughtException", (error) => {
+    if (badMacHandler.handleError(error, "uncaughtException")) {
+      return;
+    }
+    errorLog(`Erro não capturado: ${error.message}`);
+  });
+
+  process.on("unhandledRejection", (reason) => {
+    if (badMacHandler.handleError(reason, "unhandledRejection")) {
+      return;
+    }
+    errorLog(`Promessa rejeitada não tratada: ${reason}`);
+  });
+}
 
 export function load(socket) {
+  // A cada (re)conexão, todo o bot passa a usar o socket NOVO.
+  definirSocket(socket); // comprovativos.js (nome dos grupos)
+  definirSocketAtual(socket); // socket usado pelo enviarEstavel
+
   const safeEventHandler = async (callback, data, eventName) => {
     try {
       await callback(data);
@@ -60,17 +89,5 @@ export function load(socket) {
     }
   });
 
-  process.on("uncaughtException", (error) => {
-    if (badMacHandler.handleError(error, "uncaughtException")) {
-      return;
-    }
-    errorLog(`Erro não capturado: ${error.message}`);
-  });
-
-  process.on("unhandledRejection", (reason) => {
-    if (badMacHandler.handleError(reason, "unhandledRejection")) {
-      return;
-    }
-    errorLog(`Promessa rejeitada não tratada: ${reason}`);
-  });
+  registarHandlersDoProcesso();
 }

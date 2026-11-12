@@ -1,0 +1,75 @@
+== comprovantes_usados
+./src/commands/admin/record.js
+./src/utils/comprovativos.js
+./src/utils/pendentes.js
+./src/utils/recibos.js
+./src/utils/smsClientes.js
+== device_masters
+./src/services/firebase.js
+== contas_pagamento
+== pedidos_aprovados
+./bloco-fila.js
+./src/utils/comprovativos.js
+./src/utils/estadoVenda.js
+./src/utils/pendentes.js
+./src/utils/smsClientes.js
+== carteiras
+./src/commands/admin/carteiras.js
+./src/commands/admin/cmd_limparpendentes.js
+./src/commands/admin/limparcarteiras.js
+./src/utils/carteira.js
+./src/utils/comprovativos.js
+== comprovantes_oficiais
+./src/utils/comprovativos.js
+== device_pairings
+./debug-check.js
+./src/index.js
+./src/services/firebase.js
+./src/services/pairing.js
+./src/utils/comprovativos.js
+== central_config
+./migrar-gestao.js
+./migrar-id-autosell.js
+./src/utils/autoSms.js
+./src/utils/autoTipos.js
+./src/utils/centralConfig.js
+./src/utils/gestao.js
+./src/utils/limites.js
+== config_autosell
+./migrar-id-autosell.js
+== config_id
+./migrar-id-autosell.js
+== carteiras_limpas
+./src/utils/carteira.js
+== nano
+./migrar-nano.js
+./src/commands/admin/nano.js
+./src/utils/dynamicCommand.js
+./src/utils/nano.js
+== movimentos
+./src/commands/member/carteira.js
+./src/utils/carteira.js
+./src/utils/comprovativos.js
+== rankings
+./src/commands/member/carteira.js
+./src/utils/comprovativos.js
+./src/utils/rankings.js
+== ordens
+./src/commands/admin/disparar.js
+== sms_pedidos
+./src/utils/smsClientes.js
+== ussd_bot_users
+== central_grupos
+./migrar-id-autosell.js
+./src/utils/centrals.js
+./src/utils/grupos.js
+== sim_status
+== sms_clientes
+./src/utils/smsClientes.js
+== tabela_precos
+./src/utils/produtos.js
+== vendas_pendentes
+./debug-check.js
+./src/commands/admin/disparar.js
+./src/services/firebase.js
+== numeros_recebidos_sms

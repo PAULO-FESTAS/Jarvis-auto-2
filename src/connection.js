@@ -1,16 +1,8 @@
 /**
- * Script de
- * inicialização do bot.
+ * Script de inicialização do bot.
  *
- * Este script é
- * responsável por
- * iniciar a conexão
- * com o WhatsApp.
- *
- * Não é recomendado alterar
- * este arquivo,
- * a menos que você saiba
- * o que está fazendo.
+ * Responsável por iniciar a conexão com o WhatsApp.
+ * Versão com reconexão segura (sem sockets/listeners duplicados).
  *
  * @author Dev Gui
  */
@@ -55,6 +47,13 @@ logger.level = "error";
 
 const msgRetryCounterCache = new NodeCache();
 
+const ESPERA_RECONEXAO_MS = 3_000; // pausa antes de reconectar
+const ESPERA_FALHA_MS = 10_000; // pausa se a própria reconexão falhar
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Garante que só existe UMA reconexão em curso de cada vez.
+let reconectando = false;
+
 function formatPairingCode(code) {
   if (!code) return code;
 
@@ -64,6 +63,38 @@ function formatPairingCode(code) {
 function clearScreenWithBanner() {
   console.clear();
   bannerLog();
+}
+
+// Fecha o socket antigo, espera um pouco, cria um novo e entrega-o ao load().
+async function reconectar(socketAntigo) {
+  if (reconectando) return;
+  reconectando = true;
+
+  try {
+    // Solta o socket morto para não acumular handlers nem eventos fantasma.
+    try {
+      socketAntigo?.ev?.removeAllListeners("connection.update");
+      socketAntigo?.end?.(undefined);
+    } catch {
+      /* já estava fechado */
+    }
+
+    // Tenta até conseguir (a rede pode estar em baixo).
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      await sleep(ESPERA_RECONEXAO_MS);
+      try {
+        const newSocket = await connect();
+        load(newSocket);
+        return;
+      } catch (e) {
+        errorLog(`Falha ao reconectar: ${e?.message || e}`);
+        await sleep(ESPERA_FALHA_MS);
+      }
+    }
+  } finally {
+    reconectando = false;
+  }
 }
 
 export async function connect() {
@@ -139,8 +170,7 @@ export async function connect() {
             badMacHandler.clearProblematicSessionFiles();
             badMacHandler.resetErrorCount();
 
-            const newSocket = await connect();
-            load(newSocket);
+            await reconectar(socket);
             return;
           }
         }
@@ -148,48 +178,49 @@ export async function connect() {
 
       if (statusCode === DisconnectReason.loggedOut) {
         errorLog("Bot desconectado!");
-      } else {
-        switch (statusCode) {
-          case DisconnectReason.badSession:
-            warningLog("Sessão inválida!");
-
-            const sessionError = new Error("Bad session detected");
-            if (badMacHandler.handleError(sessionError, "badSession")) {
-              if (badMacHandler.hasReachedLimit()) {
-                warningLog(
-                  "Limite de erros de sessão atingido. Limpando arquivos de sessão...",
-                );
-                badMacHandler.clearProblematicSessionFiles();
-                badMacHandler.resetErrorCount();
-              }
-            }
-            break;
-          case DisconnectReason.connectionClosed:
-            warningLog("Conexão fechada!");
-            break;
-          case DisconnectReason.connectionLost:
-            warningLog("Conexão perdida!");
-            break;
-          case DisconnectReason.connectionReplaced:
-            warningLog("Conexão substituída!");
-            break;
-          case DisconnectReason.multideviceMismatch:
-            warningLog("Dispositivo incompatível!");
-            break;
-          case DisconnectReason.forbidden:
-            warningLog("Conexão proibida!");
-            break;
-          case DisconnectReason.restartRequired:
-            infoLog('Me reinicie por favor! Digite "npm start".');
-            break;
-          case DisconnectReason.unavailableService:
-            warningLog("Serviço indisponível!");
-            break;
-        }
-
-        const newSocket = await connect();
-        load(newSocket);
+        return;
       }
+
+      switch (statusCode) {
+        case DisconnectReason.badSession: {
+          warningLog("Sessão inválida!");
+
+          const sessionError = new Error("Bad session detected");
+          if (badMacHandler.handleError(sessionError, "badSession")) {
+            if (badMacHandler.hasReachedLimit()) {
+              warningLog(
+                "Limite de erros de sessão atingido. Limpando arquivos de sessão...",
+              );
+              badMacHandler.clearProblematicSessionFiles();
+              badMacHandler.resetErrorCount();
+            }
+          }
+          break;
+        }
+        case DisconnectReason.connectionClosed:
+          warningLog("Conexão fechada!");
+          break;
+        case DisconnectReason.connectionLost:
+          warningLog("Conexão perdida!");
+          break;
+        case DisconnectReason.connectionReplaced:
+          warningLog("Conexão substituída!");
+          break;
+        case DisconnectReason.multideviceMismatch:
+          warningLog("Dispositivo incompatível!");
+          break;
+        case DisconnectReason.forbidden:
+          warningLog("Conexão proibida!");
+          break;
+        case DisconnectReason.restartRequired:
+          infoLog("Reinício necessário, a reconectar...");
+          break;
+        case DisconnectReason.unavailableService:
+          warningLog("Serviço indisponível!");
+          break;
+      }
+
+      await reconectar(socket);
     } else if (connection === "open") {
       clearScreenWithBanner();
       successLog("✅ Bot iniciado com sucesso!");

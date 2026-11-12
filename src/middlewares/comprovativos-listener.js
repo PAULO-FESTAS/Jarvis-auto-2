@@ -7,6 +7,7 @@ import {
   iniciarComprovativos,
   definirSocket,
 } from "../utils/comprovativos.js";
+import { definirSocketAtual, enviarEstavel } from "../utils/socketAtual.js";
 
 const iniciadas = new Set(); // centrais com o escutador já ligado
 
@@ -25,8 +26,9 @@ function extrairTexto(webMessage) {
 // Devolve true se a mensagem foi tratada como comprovativo ou número.
 export async function ouvirComprovativos({ socket, webMessage }) {
   try {
-    // Entrega o socket atual ao comprovativos.js (usado para buscar o nome do grupo nos avisos).
+    // Entrega o socket atual (nome do grupo nos avisos e envios estáveis).
     definirSocket(socket);
+    definirSocketAtual(socket);
 
     const key = webMessage?.key;
     if (!key || key.fromMe) return false; // ignora as mensagens do próprio bot
@@ -40,13 +42,16 @@ export async function ouvirComprovativos({ socket, webMessage }) {
     const central = getCentral(remoteJid);
     if (!central) return false;
 
+    // Para o tratamento desta mensagem, o socket de agora serve.
     const enviar = (jid, text, mentions = []) =>
       socket.sendMessage(jid, { text, mentions });
 
     // Liga os comprovativos do Firebase uma vez por central.
+    // Aqui TEM de ser o enviarEstavel: os timers e listeners vivem horas e
+    // sobrevivem às reconexões; um socket fixo ficaria morto ("Connection Closed").
     if (!iniciadas.has(central.centralCode)) {
       iniciadas.add(central.centralCode);
-      iniciarComprovativos(central.centralCode, enviar);
+      iniciarComprovativos(central.centralCode, enviarEstavel);
     }
 
     return await tratarMensagem({

@@ -12,5 +12,11 @@
       "gatilho": "numero",
       "resposta": "💳 *PAGAMENTOS, ATRAVÉS:* ⤵️\n____________________________\n📲 𝗘-𝗠𝗢𝗟𝗔: 870835632\n ☎️💬 𝗠-𝗣𝗘𝗦𝗔: 842398403\n🪪 _*Acácio* *F**** *C****_\n____________________________\n📩 *_Envie o comprovante, juntamente com o número que receberá os dados._*"
     }
+  },
+  "120363428652565811@g.us": {
+    "pagamento": {
+      "gatilho": "pagamento",
+      "resposta": "💳 *PAGAMENTOS, ATRAVÉS:* ⤵️\n____________________________\n📲 𝗘-𝗠𝗢𝗟𝗔: 870835632\n ☎️💬 𝗠-𝗣𝗘𝗦𝗔: 842398403\n🪪 _*Acácio* *F**** *C****_\n____________________________\n📩 *_Envie o comprovante, juntamente com o número que receberá os dados._*"
+    }
   }
 }
