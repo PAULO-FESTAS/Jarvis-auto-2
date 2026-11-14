@@ -19,6 +19,11 @@
         "vendas_pendentes": {
           ".read": true,
           ".write": true
+        },
+        "comprovantes_oficiais": {
+          ".indexOn": [
+            "timestamp"
+          ]
         }
       }
     },

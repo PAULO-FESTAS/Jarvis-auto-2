@@ -17,6 +17,7 @@ import { getGestao } from "./gestao.js";
 import { lerTabela, salvarProduto, removerProduto } from "./produtos.js";
 import { lerContas, lerSuporte } from "./contas.js";
 import { reservarSim, devolverSim, devolverEnvio, aoAtualizarLimites } from "./limites.js";
+import { assinarOficiais } from "./oficiaisBus.js";
 
 // Re-exports: os comandos que já existem continuam a importar daqui.
 export { lerTabela };
@@ -245,7 +246,10 @@ async function nomeDoGrupo(jid) {
 export async function avisarGestao(central, enviar, remoteJid, linhas, mencoes = []) {
   console.warn("[comprovativos] aviso de vendas:", linhas.join(" | "));
   const grupo = getGestao(central);
-  if (!grupo) return;
+  if (!grupo) {
+    console.error(`[comprovativos] central ${central} SEM grupo de gestão: o aviso acima não foi enviado a ninguém.`);
+    return null;
+  }
   try {
     const origem = await nomeDoGrupo(remoteJid);
     await enviar(
@@ -253,8 +257,10 @@ export async function avisarGestao(central, enviar, remoteJid, linhas, mencoes =
       ["⚠️ *Aviso de vendas*", "", `🏷️ Origem: ${origem}`, ...linhas].join("\n"),
       mencoes,
     );
+    return true;
   } catch (e) {
     console.error("[comprovativos] não consegui avisar o grupo de gestão:", e);
+    return false;
   }
 }
 
@@ -356,7 +362,7 @@ export async function buscarRecibo(central, id) {
   if (direto.exists()) {
     candidatos = [[direto.key, direto.val()]];
   } else {
-    const snap = await get(query(ref(db, base), limitToLast(300)));
+    const snap = await get(ref(db, base).orderByChild("timestamp").limitToLast(300));
     candidatos = Object.entries(snap.val() || {});
   }
 
@@ -1661,7 +1667,7 @@ export function iniciarComprovativos(central, enviar) {
     .then(() => processarFila(central, enviar))
     .catch((e) => console.error("[comprovativos] erro ao retomar pedidos:", e));
 
-  onChildAdded(query(ref(db, CAMINHO_OFICIAIS(central)), limitToLast(50)), async (snap) => {
+  assinarOficiais(central, "comprovativos", async (snap) => {
     try {
       const r = snap.val() || {};
       const texto = lerTexto(r);

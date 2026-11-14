@@ -13,6 +13,7 @@ import {
 import { iniciarWatchersDispositivos } from "./services/deviceWatcher.js";
 import { iniciarSms } from "./utils/smsClientes.js";
 import { ref, get } from "./utils/comprovativos.js";
+import { enviarEstavel } from "./utils/socketAtual.js";
 
 async function startBot() {
   try {
@@ -36,8 +37,9 @@ async function startBot() {
     iniciarWatchersDispositivos(socket);
 
     // Inicializa o ouvinte global de SMS buscando as centrais diretamente do Firebase
-    const enviar = (jid, text, mentions = []) =>
-      socket.sendMessage(jid, { text, mentions });
+    // Tem de ser o enviarEstavel: o socket muda a cada reconexão e um socket fixo ficava morto
+    // ("Connection Closed"), o que também impedia os avisos de erro de chegarem à gestão.
+    const enviar = enviarEstavel;
 
     try {
       const snapshot = await get(ref(null, "device_pairings"));

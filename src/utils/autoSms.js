@@ -62,3 +62,24 @@ export function smsPermitido(central, jid) {
   const l = licencaSms(central);
   return l.valida && l.grupos[chaveGrupo(jid)] === true;
 }
+
+// ===== SMS de clientes (numeros_recebidos_sms) =====
+// Segundo interruptor, independente do AutoSms dos oficiais, na mesma licença:
+//   central_config/{central}/autosms/clientes: { [grupo]: true | false }
+// Começa desligado em todos os grupos. Liga-se com .smscliente <nº> on.
+export const grupoSmsClienteLigado = (central, jid) =>
+  (getConfig(central, "autosms") || {}).clientes?.[chaveGrupo(jid)] === true;
+
+export async function definirGrupoSmsCliente(central, jid, ligado) {
+  return setConfigPath(central, ["autosms", "clientes", chaveGrupo(jid)], !!ligado);
+}
+
+export const smsClientePermitido = (central, jid) =>
+  licencaSms(central).valida && grupoSmsClienteLigado(central, jid);
+
+// Verificações baratas, só em memória, para o bot nem consultar o Firebase quando ninguém precisa.
+export const algumGrupoSmsLigado = (central) =>
+  Object.values((getConfig(central, "autosms") || {}).grupos || {}).some((v) => v === true);
+
+export const algumGrupoSmsClienteLigado = (central) =>
+  Object.values((getConfig(central, "autosms") || {}).clientes || {}).some((v) => v === true);
