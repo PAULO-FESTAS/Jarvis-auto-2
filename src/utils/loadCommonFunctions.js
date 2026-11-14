@@ -135,11 +135,22 @@ export function loadCommonFunctions({ socket, webMessage }) {
       optionalParams = { mentions };
     }
 
-    return await socket.sendMessage(
-      remoteJid,
-      { text: `${BOT_EMOJI} ${text}`, ...optionalParams },
-      { quoted: JSON.parse(JSON.stringify(webMessage)) },
-    );
+    const t0 = Date.now();
+    const aviso = setTimeout(() => console.error("[ENVIO] " + remoteJid + " sem resposta do WhatsApp ao fim de 15 s"), 15000);
+    try {
+      const r = await socket.sendMessage(
+        remoteJid,
+        { text: `${BOT_EMOJI} ${text}`, ...optionalParams },
+        { quoted: JSON.parse(JSON.stringify(webMessage)) },
+      );
+      console.log("[ENVIO] " + remoteJid + " enviado em " + (Date.now() - t0) + " ms");
+      return r;
+    } catch (e) {
+      console.error("[ENVIO] " + remoteJid + " FALHOU em " + (Date.now() - t0) + " ms: " + (e && e.message ? e.message : e));
+      throw e;
+    } finally {
+      clearTimeout(aviso);
+    }
   };
 
   const sendEditedReply = async (text, messageToEdit, mentions) => {

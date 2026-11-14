@@ -18,5 +18,11 @@
       "gatilho": "pagamento",
       "resposta": "💳 *PAGAMENTOS, ATRAVÉS:* ⤵️\n____________________________\n📲 𝗘-𝗠𝗢𝗟𝗔: 870835632\n ☎️💬 𝗠-𝗣𝗘𝗦𝗔: 842398403\n🪪 _*Acácio* *F**** *C****_\n____________________________\n📩 *_Envie o comprovante, juntamente com o número que receberá os dados._*"
     }
+  },
+  "120363412575526482@g.us": {
+    "tabela": {
+      "gatilho": "tabela",
+      "resposta": "🕷 🕸️ TABELA REVENDEDORES🕸️\n\nVODACOM\n\n📥 STOCK\n📶 10.240 𝗠𝗕     175 𝗠𝗧\n📶 20.480 𝗠𝗕     350 𝗠𝗧\n📶 30.720 𝗠𝗕     525 𝗠𝗧\n📶 40.960 𝗠𝗕     700 𝗠𝗧\n📶 51.200 𝗠𝗕     875𝗠𝗧\n📶 61.440 𝗠𝗕 1.050 𝗠𝗧\n📶 71.680 𝗠𝗕 1.225 𝗠𝗧\n📶 81.920 𝗠𝗕 1.400 𝗠𝗧\n📶 92.160 𝗠𝗕 1.575 𝗠𝗧\n📶 102.400 𝗠𝗕 1.750 𝗠𝗧\n\nDigite *\"Pagamento\"* para ver *formas de pagamento*"
+    }
   }
 }
