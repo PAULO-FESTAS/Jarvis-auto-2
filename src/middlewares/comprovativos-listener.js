@@ -54,10 +54,22 @@ export async function ouvirComprovativos({ socket, webMessage }) {
       iniciarComprovativos(central.centralCode, enviarEstavel);
     }
 
+    // Remetente: usa participant e, se vier vazio, participantAlt.
+    // Sem remetente não se regista nada (o Firebase recusa undefined e o valor
+    // iria parar à carteira do grupo inteiro).
+    const jid = (key.participant ?? key.participantAlt)?.replace(/:[0-9]+/, "");
+    if (!jid) {
+      console.warn(
+        "[comprovativos-listener] mensagem sem remetente:",
+        JSON.stringify(key),
+      );
+      return false;
+    }
+
     return await tratarMensagem({
       central: central.centralCode,
       texto,
-      jid: key.participant?.replace(/:[0-9]+/, ""),
+      jid,
       remoteJid,
       enviar,
     });
