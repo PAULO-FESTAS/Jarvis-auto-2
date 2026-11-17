@@ -31,6 +31,26 @@ import {
   warningLog,
 } from "./utils/logger.js";
 
+// Silencia o despejo de sessão do libsignal (Closing session, etc.)
+// Esses logs são enormes e expõem chaves privadas da sessão.
+const RUIDO = [
+  "Closing session",
+  "Opening session",
+  "Removing old closed session",
+  "Closing open session",
+  "Migrating session",
+];
+
+for (const metodo of ["info", "warn", "log"]) {
+  const original = console[metodo].bind(console);
+  console[metodo] = (...args) => {
+    if (typeof args[0] === "string" && RUIDO.some((t) => args[0].includes(t))) {
+      return;
+    }
+    original(...args);
+  };
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -222,20 +242,8 @@ export async function connect() {
 
       await reconectar(socket);
     } else if (connection === "open") {
-      clearScreenWithBanner();
       successLog("✅ Bot iniciado com sucesso!");
-      successLog("Fui conectado com sucesso!");
-      infoLog("Versão do WhatsApp Web: " + version.join("."));
-      successLog(
-        `✅ Estou pronto para uso! 
-Verifique o prefixo, digitando a palavra "prefixo" no WhatsApp. 
-O prefixo padrão definido no config.js é ${PREFIX}`,
-      );
       badMacHandler.resetErrorCount();
-    } else if (connection === "connecting") {
-      infoLog("Conectando...");
-    } else {
-      infoLog("Atualizando conexão...");
     }
   });
 
