@@ -1,0 +1,8 @@
+{
+  "prefixo": ".",
+  "numeroDoBot": "258841083590",
+  "donos": ["258834254136"],
+  "databaseURL": "https://bot-manual-6f312-default-rtdb.firebaseio.com",
+  "chaveFirebase": "./firebase-service-account.json",
+  "licencaDono": "JB-0000"
+}
